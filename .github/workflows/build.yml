@@ -8,6 +8,20 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: reorder
+          POSTGRES_USER: reorder
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U reorder -d reorder"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -17,3 +31,15 @@ jobs:
           cache: maven
       - run: mvn --batch-mode verify
       - run: node --check src/main/resources/static/app.js
+      - name: Smoke-test the packaged app with PostgreSQL
+        run: |
+          java -jar target/reorder-desk-1.0.0.jar > /tmp/reorder-desk.log 2>&1 &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true' EXIT
+          curl --retry 25 --retry-connrefused --retry-delay 2 -fsS http://localhost:8080/ | grep -q 'Reorder Desk'
+          curl -fsS http://localhost:8080/app.js | grep -q '/api/items'
+          item=$(curl -fsS -H 'Content-Type: application/json' -d '{"name":"Packing tape","quantity":3,"reorderPoint":3}' http://localhost:8080/api/items)
+          jq -e '.reorderNeeded == true' <<< "$item"
+          id=$(jq -er '.id' <<< "$item")
+          curl -fsS -X PATCH -H 'Content-Type: application/json' -d '{"quantity":9}' "http://localhost:8080/api/items/$id" | jq -e '.quantity == 9 and .reorderNeeded == false'
+          curl -fsS http://localhost:8080/api/items | jq -e 'any(.[]; .quantity == 9 and .name == "Packing tape")'
