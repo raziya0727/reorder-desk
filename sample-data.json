@@ -1,0 +1,4 @@
+[
+  {"name":"Packing tape","quantity":3,"reorderPoint":3},
+  {"name":"Shipping labels","quantity":24,"reorderPoint":8}
+]

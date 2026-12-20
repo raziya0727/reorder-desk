@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reorder Desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3ef;color:#17352c;font:1rem system-ui}main{width:min(850px,92%);margin:48px auto}h1{font:500 clamp(2.5rem,8vw,4.8rem) Georgia;margin:0}form,li{background:#fff;padding:20px;border-radius:13px}label{display:grid;gap:5px}form{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:12px;align-items:end}input,button{padding:9px;border:1px solid #a7bbb1;border-radius:6px;font:inherit;min-width:0}button{background:#17352c;color:white;cursor:pointer}ul{list-style:none;padding:0;display:grid;gap:8px}li{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}li form{display:flex;gap:8px;padding:0}li input{width:100px}.low{color:#873b16;font-weight:700}@media(max-width:680px){main{margin:24px auto}#add{grid-template-columns:1fr 1fr}#add label:first-child{grid-column:1/-1}}
+</style>
+<main><h1>Reorder Desk</h1><p>Keep stock counts up to date and see which items need reordering.</p>
+<form id="add">
+<label>Item name<input name="name" maxlength="100" required></label>
+<label>In stock<input name="quantity" type="number" min="0" max="2147483647" required></label>
+<label>Reorder at<input name="reorderPoint" type="number" min="0" max="2147483647" required></label>
+<button>Add item</button>
+</form>
+<p id="status" role="status"></p><h2>Inventory</h2><ul id="items"></ul>
+</main>
+<script src="app.js" defer></script>
+</html>
